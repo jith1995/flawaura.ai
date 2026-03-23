@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flowaura — AI Automation for SMBs</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #1a7a4a;
+    --green-light: #22c76e;
+    --green-pale: #e8f7ef;
+    --green-mid: #d0f0e0;
+    --black: #0d0d0d;
+    --gray: #6b7280;
+    --gray-light: #f4f6f4;
+    --white: #ffffff;
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--white);
+    color: var(--black);
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4, nav a, .btn {
+    font-family: 'Sora', sans-serif;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 60px;
+    background: rgba(255,255,255,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(26,122,74,0.08);
+    transition: box-shadow 0.3s;
+  }
+
+  nav.scrolled { box-shadow: 0 2px 24px rgba(26,122,74,0.08); }
+
+  .logo {
+    font-family: 'Sora', sans-serif;
+    font-size: 22px; font-weight: 700;
+    color: var(--black);
+    text-decoration: none;
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  .logo-dot {
+    width: 10px; height: 10px;
+    background: var(--green-light);
+    border-radius: 50%;
+    display: inline-block;
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.4); opacity: 0.7; }
+  }
+
+  .nav-links {
+    display: flex; align-items: center; gap: 36px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    text-decoration: none; color: var(--gray);
+    font-size: 14px; font-weight: 500;
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--green); }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 11px 24px; border-radius: 50px;
+    font-size: 14px; font-weight: 600;
+    text-decoration: none; cursor: pointer;
+    border: none; transition: all 0.2s;
+  }
+
+  .btn-primary {
+    background: var(--green);
+    color: var(--white);
+  }
+
+  .btn-primary:hover {
+    background: #155f3a;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(26,122,74,0.3);
+  }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--green);
+    border: 1.5px solid var(--green);
+  }
+
+  .btn-outline:hover {
+    background: var(--green-pale);
+  }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    padding: 140px 60px 100px;
+    display: flex; align-items: center;
+    position: relative; overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute; inset: 0; z-index: 0;
+    background:
+      radial-gradient(ellipse 800px 600px at 80% 20%, rgba(34,199,110,0.07) 0%, transparent 70%),
+      radial-gradient(ellipse 500px 400px at 10% 80%, rgba(26,122,74,0.05) 0%, transparent 70%);
+  }
+
+  .hero-grid {
+    position: absolute; inset: 0; z-index: 0;
+    background-image:
+      linear-gradient(rgba(26,122,74,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(26,122,74,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+    mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 100%);
+  }
+
+  .hero-content {
+    position: relative; z-index: 1;
+    max-width: 700px;
+  }
+
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--green-pale);
+    border: 1px solid rgba(26,122,74,0.15);
+    color: var(--green);
+    padding: 6px 16px; border-radius: 50px;
+    font-size: 13px; font-weight: 500;
+    margin-bottom: 32px;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .hero h1 {
+    font-size: clamp(42px, 6vw, 72px);
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    color: var(--black);
+    margin-bottom: 24px;
+    animation: fadeUp 0.6s 0.1s ease both;
+  }
+
+  .hero h1 span {
+    color: var(--green);
+    position: relative;
+  }
+
+  .hero p {
+    font-size: 19px; font-weight: 300;
+    color: var(--gray);
+    line-height: 1.65;
+    max-width: 520px;
+    margin-bottom: 40px;
+    animation: fadeUp 0.6s 0.2s ease both;
+  }
+
+  .hero-actions {
+    display: flex; gap: 14px; flex-wrap: wrap;
+    animation: fadeUp 0.6s 0.3s ease both;
+  }
+
+  .hero-actions .btn { font-size: 15px; padding: 14px 30px; }
+
+  .hero-stats {
+    display: flex; gap: 48px; margin-top: 72px;
+    animation: fadeUp 0.6s 0.4s ease both;
+  }
+
+  .stat-item { }
+
+  .stat-num {
+    font-family: 'Sora', sans-serif;
+    font-size: 32px; font-weight: 700;
+    color: var(--black);
+    line-height: 1;
+  }
+
+  .stat-num span { color: var(--green); }
+
+  .stat-label {
+    font-size: 13px; color: var(--gray);
+    margin-top: 4px; font-weight: 400;
+  }
+
+  .hero-visual {
+    position: absolute; right: 60px; top: 50%; transform: translateY(-50%);
+    z-index: 1;
+    animation: fadeUp 0.8s 0.2s ease both;
+  }
+
+  .hero-card {
+    background: var(--white);
+    border: 1px solid rgba(26,122,74,0.12);
+    border-radius: var(--radius);
+    padding: 24px;
+    width: 320px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.07);
+  }
+
+  .hero-card-title {
+    font-family: 'Sora', sans-serif;
+    font-size: 13px; font-weight: 600;
+    color: var(--gray); text-transform: uppercase;
+    letter-spacing: 0.08em; margin-bottom: 16px;
+  }
+
+  .flow-step {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 14px; border-radius: var(--radius-sm);
+    margin-bottom: 8px;
+    background: var(--gray-light);
+    transition: background 0.2s;
+  }
+
+  .flow-step.active { background: var(--green-pale); border: 1px solid rgba(26,122,74,0.15); }
+
+  .flow-icon {
+    width: 32px; height: 32px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; flex-shrink: 0;
+  }
+
+  .flow-step.active .flow-icon { background: var(--green); }
+  .flow-step:not(.active) .flow-icon { background: #e5e7eb; }
+
+  .flow-text { font-size: 13px; font-weight: 500; color: var(--black); }
+  .flow-sub { font-size: 11px; color: var(--gray); margin-top: 1px; }
+
+  .flow-connector {
+    width: 2px; height: 10px;
+    background: rgba(26,122,74,0.2);
+    margin-left: 28px; margin-bottom: -2px;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── SECTIONS COMMON ── */
+  section { padding: 100px 60px; }
+
+  .section-label {
+    display: inline-block;
+    font-size: 12px; font-weight: 600;
+    color: var(--green); text-transform: uppercase;
+    letter-spacing: 0.1em; margin-bottom: 14px;
+  }
+
+  .section-title {
+    font-family: 'Sora', sans-serif;
+    font-size: clamp(30px, 4vw, 48px);
+    font-weight: 700; line-height: 1.15;
+    letter-spacing: -0.025em;
+    color: var(--black); margin-bottom: 16px;
+  }
+
+  .section-sub {
+    font-size: 17px; color: var(--gray);
+    line-height: 1.6; max-width: 500px;
+    font-weight: 300;
+  }
+
+  /* ── SERVICES ── */
+  .services { background: var(--gray-light); }
+
+  .services-header {
+    display: flex; justify-content: space-between;
+    align-items: flex-end; margin-bottom: 56px; flex-wrap: wrap; gap: 24px;
+  }
+
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+
+  .service-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 36px 32px;
+    border: 1px solid rgba(26,122,74,0.08);
+    transition: all 0.3s;
+    cursor: default;
+    position: relative; overflow: hidden;
+  }
+
+  .service-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--green), var(--green-light));
+    transform: scaleX(0); transform-origin: left;
+    transition: transform 0.3s;
+  }
+
+  .service-card:hover { transform: translateY(-4px); box-shadow: 0 16px 48px rgba(26,122,74,0.1); }
+  .service-card:hover::before { transform: scaleX(1); }
+
+  .service-icon {
+    width: 48px; height: 48px; border-radius: 12px;
+    background: var(--green-pale);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; margin-bottom: 24px;
+  }
+
+  .service-card h3 {
+    font-size: 18px; font-weight: 600;
+    color: var(--black); margin-bottom: 10px;
+  }
+
+  .service-card p {
+    font-size: 14px; color: var(--gray);
+    line-height: 1.65; font-weight: 300;
+  }
+
+  /* ── PRODUCTS ── */
+  .products-header { margin-bottom: 56px; }
+
+  .product-card {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 0; border-radius: 20px;
+    overflow: hidden;
+    border: 1px solid rgba(26,122,74,0.1);
+    box-shadow: 0 8px 40px rgba(0,0,0,0.06);
+  }
+
+  .product-info {
+    padding: 60px;
+    background: var(--white);
+  }
+
+  .product-tag {
+    display: inline-block;
+    background: var(--green);
+    color: var(--white);
+    font-size: 11px; font-weight: 600;
+    padding: 4px 12px; border-radius: 50px;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    margin-bottom: 24px;
+  }
+
+  .product-info h3 {
+    font-size: 36px; font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--black); margin-bottom: 16px;
+  }
+
+  .product-info p {
+    font-size: 16px; color: var(--gray);
+    line-height: 1.7; font-weight: 300;
+    margin-bottom: 32px;
+  }
+
+  .product-features {
+    list-style: none; margin-bottom: 36px;
+  }
+
+  .product-features li {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 14px; color: var(--black);
+    margin-bottom: 10px; font-weight: 400;
+  }
+
+  .product-features li::before {
+    content: '✓';
+    width: 20px; height: 20px;
+    background: var(--green-pale);
+    color: var(--green);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; flex-shrink: 0;
+  }
+
+  .product-visual {
+    background: linear-gradient(135deg, #0d4a28 0%, #1a7a4a 50%, #22c76e 100%);
+    display: flex; align-items: center; justify-content: center;
+    padding: 48px;
+    position: relative; overflow: hidden;
+  }
+
+  .product-visual::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(circle at 30% 70%, rgba(255,255,255,0.06) 0%, transparent 60%);
+  }
+
+  .mock-ui {
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 16px;
+    padding: 24px;
+    width: 100%;
+    position: relative; z-index: 1;
+  }
+
+  .mock-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 20px;
+  }
+
+  .mock-title {
+    font-family: 'Sora', sans-serif;
+    font-size: 14px; font-weight: 600; color: white;
+  }
+
+  .mock-badge {
+    background: var(--green-light);
+    color: white; font-size: 10px; font-weight: 600;
+    padding: 3px 10px; border-radius: 50px;
+  }
+
+  .mock-row {
+    background: rgba(255,255,255,0.06);
+    border-radius: 8px; padding: 12px 14px;
+    margin-bottom: 8px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+
+  .mock-row-left { display: flex; align-items: center; gap: 10px; }
+
+  .mock-avatar {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; color: white; font-weight: 600;
+  }
+
+  .mock-name { font-size: 12px; color: rgba(255,255,255,0.85); font-weight: 500; }
+  .mock-num { font-size: 11px; color: rgba(255,255,255,0.5); }
+  .mock-sent {
+    font-size: 11px; color: var(--green-light); font-weight: 600;
+  }
+
+  .mock-progress {
+    margin-top: 16px;
+    height: 4px; background: rgba(255,255,255,0.1);
+    border-radius: 50px; overflow: hidden;
+  }
+
+  .mock-progress-fill {
+    height: 100%; width: 73%;
+    background: linear-gradient(90deg, var(--green-light), #7fffc4);
+    border-radius: 50px;
+    animation: progressAnim 2s ease-in-out infinite alternate;
+  }
+
+  @keyframes progressAnim {
+    from { width: 60%; } to { width: 80%; }
+  }
+
+  .mock-stat {
+    display: flex; justify-content: space-between; margin-top: 14px;
+  }
+
+  .mock-stat-item { text-align: center; }
+  .mock-stat-num { font-size: 18px; font-weight: 700; color: white; font-family: 'Sora', sans-serif; }
+  .mock-stat-label { font-size: 10px; color: rgba(255,255,255,0.5); margin-top: 2px; }
+
+  /* ── PRICING ── */
+  .pricing { background: var(--gray-light); }
+
+  .pricing-header { text-align: center; margin-bottom: 56px; }
+  .pricing-header .section-sub { margin: 0 auto; }
+
+  .pricing-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 20px; max-width: 960px; margin: 0 auto;
+  }
+
+  .pricing-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 40px 36px;
+    border: 1px solid rgba(26,122,74,0.08);
+    position: relative; transition: all 0.3s;
+  }
+
+  .pricing-card.featured {
+    background: var(--green);
+    border-color: var(--green);
+    transform: scale(1.03);
+    box-shadow: 0 20px 60px rgba(26,122,74,0.3);
+  }
+
+  .pricing-card:hover:not(.featured) { transform: translateY(-4px); box-shadow: 0 12px 40px rgba(0,0,0,0.08); }
+
+  .plan-name {
+    font-family: 'Sora', sans-serif;
+    font-size: 14px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--gray); margin-bottom: 8px;
+  }
+
+  .pricing-card.featured .plan-name { color: rgba(255,255,255,0.7); }
+
+  .plan-price {
+    font-family: 'Sora', sans-serif;
+    font-size: 48px; font-weight: 700;
+    color: var(--black); line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .pricing-card.featured .plan-price { color: white; }
+
+  .plan-price sup { font-size: 20px; vertical-align: super; }
+  .plan-price sub { font-size: 16px; font-weight: 400; color: var(--gray); }
+  .pricing-card.featured .plan-price sub { color: rgba(255,255,255,0.6); }
+
+  .plan-desc {
+    font-size: 14px; color: var(--gray);
+    margin-bottom: 28px; font-weight: 300;
+  }
+
+  .pricing-card.featured .plan-desc { color: rgba(255,255,255,0.75); }
+
+  .plan-divider {
+    height: 1px; background: rgba(26,122,74,0.08);
+    margin-bottom: 24px;
+  }
+
+  .pricing-card.featured .plan-divider { background: rgba(255,255,255,0.15); }
+
+  .plan-features { list-style: none; margin-bottom: 32px; }
+
+  .plan-features li {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 14px; color: var(--black);
+    margin-bottom: 12px;
+  }
+
+  .pricing-card.featured .plan-features li { color: rgba(255,255,255,0.9); }
+
+  .plan-features li .check {
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: var(--green-pale);
+    color: var(--green);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; flex-shrink: 0; font-weight: 700;
+  }
+
+  .pricing-card.featured .plan-features li .check {
+    background: rgba(255,255,255,0.2);
+    color: white;
+  }
+
+  .plan-cta {
+    display: block; text-align: center;
+    padding: 13px; border-radius: 50px;
+    font-family: 'Sora', sans-serif;
+    font-size: 14px; font-weight: 600;
+    text-decoration: none; transition: all 0.2s;
+  }
+
+  .plan-cta-outline {
+    border: 1.5px solid rgba(26,122,74,0.2);
+    color: var(--green);
+  }
+
+  .plan-cta-outline:hover { background: var(--green-pale); }
+
+  .plan-cta-white {
+    background: white; color: var(--green);
+  }
+
+  .plan-cta-white:hover { background: var(--green-pale); transform: translateY(-1px); }
+
+  /* ── ABOUT ── */
+  .about-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 80px; align-items: center;
+  }
+
+  .about-image-area {
+    position: relative;
+  }
+
+  .about-card-main {
+    background: var(--green);
+    border-radius: 20px; padding: 48px;
+    color: white;
+    position: relative; overflow: hidden;
+  }
+
+  .about-card-main::before {
+    content: '';
+    position: absolute; top: -40px; right: -40px;
+    width: 180px; height: 180px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.05);
+  }
+
+  .about-mission-label {
+    font-size: 11px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.1em;
+    color: rgba(255,255,255,0.6); margin-bottom: 16px;
+  }
+
+  .about-mission-text {
+    font-family: 'Sora', sans-serif;
+    font-size: 22px; font-weight: 600;
+    line-height: 1.45; color: white;
+    position: relative; z-index: 1;
+  }
+
+  .about-founders-row {
+    display: flex; gap: 12px; margin-top: 36px;
+    position: relative; z-index: 1;
+  }
+
+  .founder-pill {
+    display: flex; align-items: center; gap: 10px;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 50px; padding: 8px 16px 8px 8px;
+  }
+
+  .founder-avatar {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Sora', sans-serif;
+    font-size: 12px; font-weight: 700; color: white;
+  }
+
+  .founder-name { font-size: 12px; font-weight: 500; color: white; }
+  .founder-role { font-size: 10px; color: rgba(255,255,255,0.6); margin-top: 1px; }
+
+  .about-value-cards {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 12px; margin-top: 12px;
+  }
+
+  .value-card {
+    background: var(--white);
+    border: 1px solid rgba(26,122,74,0.08);
+    border-radius: var(--radius-sm);
+    padding: 20px;
+  }
+
+  .value-card-icon { font-size: 20px; margin-bottom: 8px; }
+  .value-card-title { font-size: 13px; font-weight: 600; color: var(--black); margin-bottom: 4px; }
+  .value-card-text { font-size: 12px; color: var(--gray); line-height: 1.5; }
+
+  .about-text .section-sub { margin-bottom: 32px; }
+
+  .about-points { list-style: none; }
+
+  .about-points li {
+    display: flex; align-items: flex-start; gap: 14px;
+    margin-bottom: 20px;
+  }
+
+  .about-point-icon {
+    width: 36px; height: 36px; flex-shrink: 0;
+    border-radius: 10px; background: var(--green-pale);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+
+  .about-point-title { font-size: 15px; font-weight: 600; color: var(--black); margin-bottom: 3px; }
+  .about-point-text { font-size: 13px; color: var(--gray); line-height: 1.55; }
+
+  /* ── CONTACT ── */
+  .contact { background: var(--black); }
+
+  .contact-inner {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 80px; align-items: start;
+  }
+
+  .contact-text .section-label { color: var(--green-light); }
+  .contact-text .section-title { color: white; }
+  .contact-text .section-sub { color: rgba(255,255,255,0.5); margin-bottom: 40px; }
+
+  .contact-info-row {
+    display: flex; align-items: center; gap: 14px;
+    margin-bottom: 20px;
+  }
+
+  .contact-icon {
+    width: 40px; height: 40px; border-radius: 10px;
+    background: rgba(34,199,110,0.1);
+    border: 1px solid rgba(34,199,110,0.2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; flex-shrink: 0;
+  }
+
+  .contact-info-label { font-size: 12px; color: rgba(255,255,255,0.4); margin-bottom: 2px; }
+  .contact-info-value { font-size: 14px; color: white; font-weight: 500; }
+
+  .contact-form {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 20px; padding: 40px;
+  }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+  .form-group { margin-bottom: 18px; }
+
+  .form-group label {
+    display: block; font-size: 12px; font-weight: 500;
+    color: rgba(255,255,255,0.5); margin-bottom: 8px;
+    text-transform: uppercase; letter-spacing: 0.06em;
+  }
+
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    width: 100%;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 10px; padding: 12px 16px;
+    color: white; font-family: 'DM Sans', sans-serif;
+    font-size: 14px; outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .form-group input::placeholder,
+  .form-group textarea::placeholder { color: rgba(255,255,255,0.25); }
+
+  .form-group input:focus,
+  .form-group select:focus,
+  .form-group textarea:focus { border-color: var(--green-light); }
+
+  .form-group select option { background: #1a1a1a; color: white; }
+
+  .form-group textarea { resize: none; min-height: 100px; }
+
+  .submit-btn {
+    width: 100%; padding: 14px;
+    background: var(--green);
+    color: white; border: none;
+    border-radius: 50px; font-family: 'Sora', sans-serif;
+    font-size: 15px; font-weight: 600;
+    cursor: pointer; transition: all 0.2s;
+    margin-top: 4px;
+  }
+
+  .submit-btn:hover {
+    background: var(--green-light);
+    transform: translateY(-1px);
+    box-shadow: 0 8px 24px rgba(34,199,110,0.3);
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    background: #080808; padding: 40px 60px;
+    display: flex; align-items: center; justify-content: space-between;
+    border-top: 1px solid rgba(255,255,255,0.05);
+  }
+
+  .footer-logo { font-family: 'Sora', sans-serif; font-size: 18px; font-weight: 700; color: white; }
+  .footer-copy { font-size: 13px; color: rgba(255,255,255,0.3); }
+
+  .footer-links { display: flex; gap: 24px; }
+  .footer-links a { font-size: 13px; color: rgba(255,255,255,0.4); text-decoration: none; transition: color 0.2s; }
+  .footer-links a:hover { color: var(--green-light); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 1024px) {
+    .hero-visual { display: none; }
+    .services-grid { grid-template-columns: repeat(2, 1fr); }
+    .product-card { grid-template-columns: 1fr; }
+    .product-visual { min-height: 300px; }
+  }
+
+  @media (max-width: 768px) {
+    nav { padding: 16px 24px; }
+    .nav-links { display: none; }
+    section { padding: 72px 24px; }
+    .hero { padding: 120px 24px 72px; }
+    .services-grid, .pricing-grid { grid-template-columns: 1fr; }
+    .pricing-card.featured { transform: none; }
+    .about-grid, .contact-inner { grid-template-columns: 1fr; gap: 40px; }
+    .form-row { grid-template-columns: 1fr; }
+    footer { flex-direction: column; gap: 16px; text-align: center; }
+    .footer-links { flex-wrap: wrap; justify-content: center; }
+    .hero-stats { gap: 28px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#" class="logo">
+    <span class="logo-dot"></span>
+    Flowaura
+  </a>
+  <ul class="nav-links">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#products">Products</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#contact" class="btn btn-primary" style="padding:9px 20px;font-size:13px;">Get Started</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <div class="hero-badge">
+      <span class="logo-dot" style="width:7px;height:7px;"></span>
+      AI Automation · Built for SMBs
+    </div>
+    <h1>Automate the work.<br><span>Grow the business.</span></h1>
+    <p>Flowaura deploys AI agents that handle your emails, CRM, operations, and reporting — so your team can focus on what actually matters.</p>
+    <div class="hero-actions">
+      <a href="#contact" class="btn btn-primary">Start Automating →</a>
+      <a href="#products" class="btn btn-outline">See Products</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-item">
+        <div class="stat-num">10<span>x</span></div>
+        <div class="stat-label">Faster operations</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">70<span>%</span></div>
+        <div class="stat-label">Reduction in manual tasks</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">24<span>/7</span></div>
+        <div class="stat-label">AI agents running</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-visual">
+    <div class="hero-card">
+      <div class="hero-card-title">Active Automation</div>
+      <div class="flow-step active">
+        <div class="flow-icon">⚡</div>
+        <div>
+          <div class="flow-text">Offer Campaign Sent</div>
+          <div class="flow-sub">847 customers · RemindEase</div>
+        </div>
+      </div>
+      <div class="flow-connector"></div>
+      <div class="flow-step active">
+        <div class="flow-icon">📊</div>
+        <div>
+          <div class="flow-text">Report Generated</div>
+          <div class="flow-sub">Weekly CRM summary</div>
+        </div>
+      </div>
+      <div class="flow-connector"></div>
+      <div class="flow-step">
+        <div class="flow-icon" style="font-size:14px;">✉️</div>
+        <div>
+          <div class="flow-text">Follow-up Emails</div>
+          <div class="flow-sub">Queued · 9:00 AM tomorrow</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section class="services" id="services">
+  <div class="services-header">
+    <div>
+      <div class="section-label">What We Do</div>
+      <h2 class="section-title">AI automation across<br>every business function</h2>
+    </div>
+    <p class="section-sub">From customer outreach to internal reporting, Flowaura agents handle the repetitive so your team doesn't have to.</p>
+  </div>
+  <div class="services-grid">
+    <div class="service-card">
+      <div class="service-icon">✉️</div>
+      <h3>Email & Outreach Automation</h3>
+      <p>AI agents that draft, send, and follow up on emails — personalized at scale across your entire customer base.</p>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">📋</div>
+      <h3>CRM & Pipeline Management</h3>
+      <p>Auto-update leads, log interactions, and surface hot opportunities. Your CRM stays clean without anyone touching it.</p>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">📊</div>
+      <h3>Reporting & Analytics</h3>
+      <p>Automated weekly and monthly reports delivered to your inbox. No more manual data pulling or dashboard building.</p>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">⚙️</div>
+      <h3>Ops Workflow Automation</h3>
+      <p>Connect your tools and automate repetitive internal processes — approvals, data entry, scheduling, and more.</p>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">💬</div>
+      <h3>Customer Communication</h3>
+      <p>Bulk messaging, offer campaigns, and follow-ups — triggered automatically based on customer behavior and timing.</p>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">🔗</div>
+      <h3>Custom AI Integrations</h3>
+      <p>Need something specific? We build custom AI agents tailored to your existing tools, data, and team workflows.</p>
+    </div>
+  </div>
+</section>
+
+<!-- PRODUCTS -->
+<section id="products">
+  <div class="products-header">
+    <div class="section-label">Our Products</div>
+    <h2 class="section-title">Ready-to-deploy automation tools</h2>
+  </div>
+  <div class="product-card">
+    <div class="product-info">
+      <div class="product-tag">Product #1 — Live</div>
+      <h3>RemindEase</h3>
+      <p>Bulk customer offer sending, reimagined. Upload your customer list, craft your message, and RemindEase delivers personalized offers at scale — instantly.</p>
+      <ul class="product-features">
+        <li>Bulk WhatsApp & SMS offer delivery</li>
+        <li>Personalized message templates</li>
+        <li>Campaign scheduling & automation</li>
+        <li>Open & response tracking</li>
+        <li>Works for retail, F&B, clinics & more</li>
+      </ul>
+      <a href="#contact" class="btn btn-primary">Get Early Access →</a>
+    </div>
+    <div class="product-visual">
+      <div class="mock-ui">
+        <div class="mock-header">
+          <div class="mock-title">Campaign — Summer Offers</div>
+          <div class="mock-badge">Live</div>
+        </div>
+        <div class="mock-row">
+          <div class="mock-row-left">
+            <div class="mock-avatar">AK</div>
+            <div><div class="mock-name">Ahmad K.</div><div class="mock-num">+971 50 ···</div></div>
+          </div>
+          <div class="mock-sent">✓ Sent</div>
+        </div>
+        <div class="mock-row">
+          <div class="mock-row-left">
+            <div class="mock-avatar">SR</div>
+            <div><div class="mock-name">Sara R.</div><div class="mock-num">+971 55 ···</div></div>
+          </div>
+          <div class="mock-sent">✓ Sent</div>
+        </div>
+        <div class="mock-row">
+          <div class="mock-row-left">
+            <div class="mock-avatar">MJ</div>
+            <div><div class="mock-name">Mohammed J.</div><div class="mock-num">+965 99 ···</div></div>
+          </div>
+          <div class="mock-sent" style="color:rgba(255,255,255,0.3);">Queued</div>
+        </div>
+        <div class="mock-progress">
+          <div class="mock-progress-fill"></div>
+        </div>
+        <div class="mock-stat">
+          <div class="mock-stat-item"><div class="mock-stat-num">847</div><div class="mock-stat-label">Total</div></div>
+          <div class="mock-stat-item"><div class="mock-stat-num" style="color:var(--green-light);">621</div><div class="mock-stat-label">Sent</div></div>
+          <div class="mock-stat-item"><div class="mock-stat-num">73%</div><div class="mock-stat-label">Progress</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="pricing" id="pricing">
+  <div class="pricing-header">
+    <div class="section-label">Pricing</div>
+    <h2 class="section-title">Simple, transparent pricing</h2>
+    <p class="section-sub">No hidden fees. Cancel anytime. Scale as you grow.</p>
+  </div>
+  <div class="pricing-grid">
+    <div class="pricing-card">
+      <div class="plan-name">Starter</div>
+      <div class="plan-price"><sup>$</sup>49<sub>/mo</sub></div>
+      <div class="plan-desc">Perfect for small businesses just getting started with automation.</div>
+      <div class="plan-divider"></div>
+      <ul class="plan-features">
+        <li><span class="check">✓</span> 1 AI agent</li>
+        <li><span class="check">✓</span> Up to 1,000 contacts</li>
+        <li><span class="check">✓</span> Email automation</li>
+        <li><span class="check">✓</span> Basic reporting</li>
+        <li><span class="check">✓</span> Email support</li>
+      </ul>
+      <a href="#contact" class="plan-cta plan-cta-outline">Get Started</a>
+    </div>
+    <div class="pricing-card featured">
+      <div class="plan-name">Growth</div>
+      <div class="plan-price"><sup>$</sup>149<sub>/mo</sub></div>
+      <div class="plan-desc">For growing SMBs that want to automate across multiple functions.</div>
+      <div class="plan-divider"></div>
+      <ul class="plan-features">
+        <li><span class="check">✓</span> 5 AI agents</li>
+        <li><span class="check">✓</span> Up to 10,000 contacts</li>
+        <li><span class="check">✓</span> Full RemindEase access</li>
+        <li><span class="check">✓</span> CRM integration</li>
+        <li><span class="check">✓</span> Advanced analytics</li>
+        <li><span class="check">✓</span> Priority support</li>
+      </ul>
+      <a href="#contact" class="plan-cta plan-cta-white">Get Started</a>
+    </div>
+    <div class="pricing-card">
+      <div class="plan-name">Scale</div>
+      <div class="plan-price"><sup>$</sup>399<sub>/mo</sub></div>
+      <div class="plan-desc">For businesses that need custom automation built around their stack.</div>
+      <div class="plan-divider"></div>
+      <ul class="plan-features">
+        <li><span class="check">✓</span> Unlimited AI agents</li>
+        <li><span class="check">✓</span> Unlimited contacts</li>
+        <li><span class="check">✓</span> Custom integrations</li>
+        <li><span class="check">✓</span> Dedicated account manager</li>
+        <li><span class="check">✓</span> SLA & onboarding</li>
+      </ul>
+      <a href="#contact" class="plan-cta plan-cta-outline">Contact Us</a>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-grid">
+    <div class="about-image-area">
+      <div class="about-card-main">
+        <div class="about-mission-label">Our Mission</div>
+        <div class="about-mission-text">"Every SMB deserves the same automation power that enterprises pay millions for — at a fraction of the cost."</div>
+        <div class="about-founders-row">
+          <div class="founder-pill">
+            <div class="founder-avatar">J</div>
+            <div>
+              <div class="founder-name">Jithin</div>
+              <div class="founder-role">Co-founder · Strategy & BD</div>
+            </div>
+          </div>
+          <div class="founder-pill">
+            <div class="founder-avatar">A</div>
+            <div>
+              <div class="founder-name">Alini Ammu</div>
+              <div class="founder-role">Co-founder · Operations</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="about-value-cards">
+        <div class="value-card">
+          <div class="value-card-icon">🌍</div>
+          <div class="value-card-title">Global by default</div>
+          <div class="value-card-text">Built for SMBs across every market — from UAE to US to India.</div>
+        </div>
+        <div class="value-card">
+          <div class="value-card-icon">⚡</div>
+          <div class="value-card-title">Fast to deploy</div>
+          <div class="value-card-text">Most businesses are live with their first automation in under 48 hours.</div>
+        </div>
+      </div>
+    </div>
+    <div class="about-text">
+      <div class="section-label">About Flowaura</div>
+      <h2 class="section-title">Built by operators,<br>for operators</h2>
+      <p class="section-sub">Flowaura was founded by people who've worked inside retail, finance, and operations — and got tired of watching SMBs drown in manual work that AI could handle in seconds.</p>
+      <ul class="about-points">
+        <li>
+          <div class="about-point-icon">🎯</div>
+          <div>
+            <div class="about-point-title">Outcome-focused</div>
+            <div class="about-point-text">We don't sell software. We sell time back. Every automation is measured by hours saved and revenue generated.</div>
+          </div>
+        </li>
+        <li>
+          <div class="about-point-icon">🔧</div>
+          <div>
+            <div class="about-point-title">We build the products we use</div>
+            <div class="about-point-text">RemindEase started as an internal tool. We ship real products, not just consulting decks.</div>
+          </div>
+        </li>
+        <li>
+          <div class="about-point-icon">🤝</div>
+          <div>
+            <div class="about-point-title">SMB-first, always</div>
+            <div class="about-point-text">We price for small businesses, support like we're your in-house team, and scale when you do.</div>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact" id="contact">
+  <div class="contact-inner">
+    <div class="contact-text">
+      <div class="section-label">Get in Touch</div>
+      <h2 class="section-title">Ready to automate?<br>Let's talk.</h2>
+      <p class="section-sub">Tell us what's eating your team's time. We'll map out an automation plan and get you running in days, not months.</p>
+      <div class="contact-info-row">
+        <div class="contact-icon">✉️</div>
+        <div>
+          <div class="contact-info-label">Email</div>
+          <div class="contact-info-value">hello@flowaura.ai</div>
+        </div>
+      </div>
+      <div class="contact-info-row">
+        <div class="contact-icon">🌍</div>
+        <div>
+          <div class="contact-info-label">Serving</div>
+          <div class="contact-info-value">Global SMBs · UAE · India · US</div>
+        </div>
+      </div>
+      <div class="contact-info-row">
+        <div class="contact-icon">⚡</div>
+        <div>
+          <div class="contact-info-label">Response time</div>
+          <div class="contact-info-value">Within 24 hours</div>
+        </div>
+      </div>
+    </div>
+    <div class="contact-form">
+      <div class="form-row">
+        <div class="form-group">
+          <label>First Name</label>
+          <input type="text" placeholder="John">
+        </div>
+        <div class="form-group">
+          <label>Last Name</label>
+          <input type="text" placeholder="Smith">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Work Email</label>
+        <input type="email" placeholder="john@company.com">
+      </div>
+      <div class="form-group">
+        <label>Company Size</label>
+        <select>
+          <option value="">Select size</option>
+          <option>1–10 employees</option>
+          <option>11–50 employees</option>
+          <option>51–200 employees</option>
+          <option>200+ employees</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>What do you want to automate?</label>
+        <textarea placeholder="Tell us about your biggest manual workflow headache..."></textarea>
+      </div>
+      <button class="submit-btn">Send Message →</button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Flowaura</div>
+  <div class="footer-copy">© 2025 Flowaura. All rights reserved.</div>
+  <div class="footer-links">
+    <a href="#services">Services</a>
+    <a href="#products">Products</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#about">About</a>
+    <a href="#contact">Contact</a>
+  </div>
+</footer>
+
+<script>
+  // Navbar scroll
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 20);
+  });
+
+  // Scroll animations
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.style.opacity = '1';
+        entry.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.service-card, .pricing-card, .product-card, .value-card').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(20px)';
+    el.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+    observer.observe(el);
+  });
+</script>
+</body>
+</html>
